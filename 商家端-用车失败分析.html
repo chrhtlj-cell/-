@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>商家端 - 用车失败分析</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  background: #f5f5f5;
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px;
+  background: #e84393;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  color: #fff;
+  font-size: 12px;
+}
+
+/* Nav Bar */
+.nav-bar {
+  height: 44px;
+  background: #e84393;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  color: #fff;
+}
+.nav-back {
+  font-size: 20px;
+  cursor: pointer;
+  margin-right: 12px;
+}
+.nav-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Content */
+.content {
+  padding: 12px 16px 80px;
+}
+
+/* Section Title */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #262626;
+}
+.title-bar {
+  width: 3px;
+  height: 14px;
+  background: #1890ff;
+  border-radius: 2px;
+}
+.title-help {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  color: #8c8c8c;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.copy-btn {
+  font-size: 12px;
+  color: #1890ff;
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 1px solid #1890ff;
+  border-radius: 4px;
+}
+
+/* Node Filter */
+.node-filter {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.node-chip {
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #595959;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.node-chip.active {
+  background: #e84393;
+  color: #fff;
+  border-color: #e84393;
+}
+
+/* Node Summary */
+.node-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-bottom: 12px;
+}
+.ns-item { text-align: center; }
+.ns-label { font-size: 10px; color: #8c8c8c; margin-bottom: 2px; }
+.ns-value { font-size: 18px; font-weight: 700; color: #262626; }
+.ns-value.red { color: #ff4d4f; }
+.ns-divider { width: 1px; height: 30px; background: #f0f0f0; }
+
+/* Bar Chart */
+.chart-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-bottom: 12px;
+}
+.bar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.bar-row:last-child { margin-bottom: 0; }
+.bar-label {
+  width: 70px;
+  font-size: 12px;
+  color: #595959;
+  flex-shrink: 0;
+}
+.bar-track {
+  flex: 1;
+  height: 22px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 0 10px;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+}
+.bar-fill span { font-size: 10px; color: #fff; font-weight: 500; white-space: nowrap; }
+.bar-value {
+  width: 50px;
+  font-size: 12px;
+  color: #262626;
+  font-weight: 600;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Page Indicator */
+.page-indicator {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.page-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d9d9d9;
+}
+.page-dot.active {
+  width: 18px;
+  border-radius: 3px;
+  background: #e84393;
+}
+
+/* Solution Card */
+.solution-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-bottom: 12px;
+}
+.solution-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 10px;
+}
+.solution-desc {
+  font-size: 12px;
+  color: #595959;
+  line-height: 1.8;
+}
+
+/* Problem Analysis Panel (for other layers) */
+.problem-panel {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-bottom: 12px;
+}
+.problem-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.problem-tab {
+  padding: 5px 14px;
+  font-size: 12px;
+  color: #595959;
+  background: #f5f5f5;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.problem-tab.active {
+  background: #e84393;
+  color: #fff;
+}
+.problem-text {
+  font-size: 12px;
+  color: #595959;
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+.problem-list {
+  list-style: none;
+  margin-bottom: 12px;
+}
+.problem-list li {
+  font-size: 12px;
+  color: #595959;
+  margin-bottom: 8px;
+  padding-left: 16px;
+  position: relative;
+  line-height: 1.6;
+}
+.problem-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  background: #1890ff;
+  border-radius: 50%;
+}
+.action-btn {
+  display: inline-block;
+  padding: 6px 16px;
+  background: #e84393;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  margin-right: 8px;
+}
+
+/* Pie Chart */
+.pie-chart-container {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.pie-chart {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: conic-gradient(#1890ff 0% 32.84%, #52c41a 32.84% 49.68%, #faad14 49.68% 66.52%, #ff4d4f 66.52% 83.36%, #722ed1 83.36% 100%);
+  position: relative;
+  flex-shrink: 0;
+}
+.pie-chart::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50px;
+  height: 50px;
+  background: #fff;
+  border-radius: 50%;
+}
+.pie-legend { flex: 1; }
+.pie-legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+.pie-legend-color {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.pie-legend-label { color: #595959; flex: 1; }
+.pie-legend-value { color: #262626; font-weight: 500; }
+
+/* Stats Mini */
+.stats-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-mini-item {
+  background: #fafafa;
+  padding: 10px;
+  border-radius: 6px;
+  text-align: center;
+}
+.stat-mini-label { font-size: 10px; color: #8c8c8c; margin-bottom: 2px; }
+.stat-mini-value { font-size: 15px; font-weight: 600; color: #262626; }
+.stat-mini-change { font-size: 9px; margin-top: 1px; }
+.stat-mini-change.up { color: #52c41a; }
+.stat-mini-change.down { color: #ff4d4f; }
+
+/* Complaint Tags */
+.complaint-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.complaint-tag {
+  padding: 3px 8px;
+  font-size: 10px;
+  border-radius: 3px;
+}
+.complaint-tag.red { background: #fff2f0; color: #ff4d4f; }
+.complaint-tag.blue { background: #f0f5ff; color: #1890ff; }
+.complaint-tag.orange { background: #fff7e6; color: #fa8c16; }
+.complaint-tag.green { background: #f6ffed; color: #52c41a; }
+
+/* Alert Box */
+.alert-box {
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  margin-top: 10px;
+}
+.alert-box.red { background: #fff2f0; color: #ff4d4f; }
+
+/* Watermark */
+.watermark {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: #262626;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #8c8c8c;
+  z-index: 99;
+}
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span>21:30</span>
+  <span>5G WiFi</span>
+  <span>72%</span>
+</div>
+
+<!-- Nav Bar -->
+<div class="nav-bar">
+  <span class="nav-back" onclick="goBack()">‹</span>
+  <span class="nav-title">用车失败分析</span>
+</div>
+
+<!-- Content -->
+<div class="content">
+  <!-- Section Header -->
+  <div class="section-header">
+    <div class="section-title">
+      <span class="title-bar"></span>
+      业务提升方向
+      <span class="title-help" onclick="showExplain()">?</span>
+    </div>
+    <span class="copy-btn">复制</span>
+  </div>
+
+  <!-- Node Filter Chips -->
+  <div class="node-filter" id="nodeFilter">
+    <div class="node-chip" onclick="switchNode('mini', this)">启动小程序</div>
+    <div class="node-chip" onclick="switchNode('unlock_try', this)">用户开锁</div>
+    <div class="node-chip active" onclick="switchNode('unlock_success', this)">成功开锁</div>
+    <div class="node-chip" onclick="switchNode('ride', this)">有效骑行</div>
+  </div>
+
+  <!-- Dynamic Content -->
+  <div id="analysisContent">
+    <!-- Default: unlock_success content will be loaded by JS -->
+  </div>
+</div>
+
+<script>
+var currentLayer = 'unlock_success';
+
+// Get layer from URL params
+function getQueryParam(name) {
+  var params = new URLSearchParams(window.location.search);
+  return params.get(name);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  var layer = getQueryParam('layer');
+  if (layer) {
+    currentLayer = layer;
+    // Update chip selection
+    document.querySelectorAll('.node-chip').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.node-chip').forEach(c => {
+      if (c.textContent.trim() === getLayerName(layer)) {
+        c.classList.add('active');
+      }
+    });
+  }
+  updateContent(currentLayer);
+});
+
+function getLayerName(layer) {
+  var names = {
+    'mini': '启动小程序',
+    'unlock_try': '用户开锁',
+    'unlock_success': '成功开锁',
+    'ride': '有效骑行'
+  };
+  return names[layer] || '成功开锁';
+}
+
+function switchNode(layer, el) {
+  currentLayer = layer;
+  document.querySelectorAll('.node-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  updateContent(layer);
+}
+
+function updateContent(layer) {
+  var container = document.getElementById('analysisContent');
+
+  if (layer === 'unlock_success') {
+    // 成功开锁 - 开锁失败分析（条形图 + 解决建议）
+    container.innerHTML = `
+      <div class="node-summary">
+        <div class="ns-item">
+          <div class="ns-label">当前节点总次数</div>
+          <div class="ns-value">7,274</div>
+        </div>
+        <div class="ns-divider"></div>
+        <div class="ns-item">
+          <div class="ns-label">开锁失败次数</div>
+          <div class="ns-value red">5,473</div>
+        </div>
+        <div class="ns-divider"></div>
+        <div class="ns-item">
+          <div class="ns-label">失败率</div>
+          <div class="ns-value red">75.24%</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="bar-row">
+          <div class="bar-label">未登录</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:100%;background:#e84393;"><span>2,427 (44.3%)</span></div>
+          </div>
+          <div class="bar-value">2,427</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">未实名</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:34%;background:#40a9ff;"><span>838 (15.3%)</span></div>
+          </div>
+          <div class="bar-value">838</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">电量低</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:23%;background:#faad14;"><span>564 (10.3%)</span></div>
+          </div>
+          <div class="bar-value">564</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">车辆被骑行</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:5%;background:#52c41a;"><span>131 (2.4%)</span></div>
+          </div>
+          <div class="bar-value">131</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">超区车</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:4%;background:#8c8c8c;"><span>103 (1.9%)</span></div>
+          </div>
+          <div class="bar-value">103</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">故障车</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:3%;background:#ff4d4f;"><span>67 (1.2%)</span></div>
+          </div>
+          <div class="bar-value">67</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">主动放弃</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:24%;background:#bfbfbf;"><span>1,343 (24.5%)</span></div>
+          </div>
+          <div class="bar-value">1,343</div>
+        </div>
+        <div class="page-indicator">
+          <div class="page-dot active"></div>
+          <div class="page-dot"></div>
+        </div>
+      </div>
+      <div class="solution-card">
+        <div class="solution-title">「未登录」问题解决建议</div>
+        <div class="solution-desc">
+          用户处于"未登录"状态进行开锁时，会计为遇到1次失败。新用户首次使用、老用户长期未使用等都会触发登录，是正常的使用流程。如没有明显异常的数据表现，则无需关注。
+        </div>
+      </div>
+    `;
+  } else if (layer === 'unlock_try') {
+    // 用户开锁 - 问题分析 + 解决建议
+    container.innerHTML = `
+      <div class="problem-panel">
+        <div class="problem-tabs">
+          <div class="problem-tab active">问题分析</div>
+          <div class="problem-tab">解决建议</div>
+        </div>
+        <div class="problem-text">
+          开锁次数/用车规模=90%为健康水平，过高时说明用户需要多次开锁完成1次用车，过低时说明车辆实体存在问题，未触发用户用车需求。
+        </div>
+        <div style="font-size:13px;font-weight:600;color:#262626;margin-bottom:8px;">解决建议</div>
+        <ul class="problem-list">
+          <li>关注下层漏斗的开锁失败原因</li>
+          <li>启用绩效管理，驱动工人优化挪车调度，及时满足用车需求</li>
+        </ul>
+        <span class="action-btn">绩效配置</span>
+      </div>
+    `;
+  } else if (layer === 'ride') {
+    // 有效骑行 - 异议工单分析（饼图 + 客诉数据）
+    container.innerHTML = `
+      <div class="problem-panel">
+        <div class="problem-tabs">
+          <div class="problem-tab active">异议工单</div>
+          <div class="problem-tab">超时订单</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <span style="font-size:11px;color:#8c8c8c;">昨日异议工单: <strong style="color:#262626;">469</strong></span>
+          <span style="font-size:11px;color:#8c8c8c;">投诉率: <strong style="color:#ff4d4f;">0.88%</strong></span>
+          <span style="font-size:10px;color:#1890ff;">查看更多 ›</span>
+        </div>
+        <div class="pie-chart-container">
+          <div class="pie-chart"></div>
+          <div class="pie-legend">
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#1890ff;"></span><span class="pie-legend-label">车辆故障</span></span>
+              <span class="pie-legend-value">32.84%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#52c41a;"></span><span class="pie-legend-label">服务区外误判</span></span>
+              <span class="pie-legend-value">16.84%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#faad14;"></span><span class="pie-legend-label">骑行费用问题</span></span>
+              <span class="pie-legend-value">16.84%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#ff4d4f;"></span><span class="pie-legend-label">其他</span></span>
+              <span class="pie-legend-value">13.01%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#722ed1;"></span><span class="pie-legend-label">还车点误判</span></span>
+              <span class="pie-legend-value">9.6%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#13c2c2;"></span><span class="pie-legend-label">调度费用问题</span></span>
+              <span class="pie-legend-value">6.82%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#eb2f96;"></span><span class="pie-legend-label">车辆没电</span></span>
+              <span class="pie-legend-value">6.18%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#fa8c16;"></span><span class="pie-legend-label">无法还车</span></span>
+              <span class="pie-legend-value">3.84%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#a0d911;"></span><span class="pie-legend-label">计费问题</span></span>
+              <span class="pie-legend-value">2.77%</span>
+            </div>
+            <div class="pie-legend-item">
+              <span style="display:flex;align-items:center;"><span class="pie-legend-color" style="background:#f5222d;"></span><span class="pie-legend-label">忘记还车</span></span>
+              <span class="pie-legend-value">2.56%</span>
+            </div>
+          </div>
+        </div>
+        <div class="alert-box red">
+          ⚠️ 昨日投诉较高，车辆健康度较低，影响骑行体验
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-size:13px;font-weight:600;color:#262626;margin-bottom:8px;">解决建议</div>
+          <ul class="problem-list">
+            <li>及时审核用户报修，保持车辆健康</li>
+            <li>车辆骑行至低电无法在站点内还车，减免用户调度费</li>
+          </ul>
+          <span class="action-btn">去审核</span>
+          <span class="action-btn">去设置</span>
+        </div>
+      </div>
+    `;
+  } else {
+    // 启动小程序 - 基础失败分析
+    container.innerHTML = `
+      <div class="node-summary">
+        <div class="ns-item">
+          <div class="ns-label">当前节点总次数</div>
+          <div class="ns-value">13,747</div>
+        </div>
+        <div class="ns-divider"></div>
+        <div class="ns-item">
+          <div class="ns-label">流失次数</div>
+          <div class="ns-value red">1,000</div>
+        </div>
+        <div class="ns-divider"></div>
+        <div class="ns-item">
+          <div class="ns-label">流失率</div>
+          <div class="ns-value red">7.27%</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="bar-row">
+          <div class="bar-label">未登录</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:60%;background:#e84393;"><span>600 (60.0%)</span></div>
+          </div>
+          <div class="bar-value">600</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">未实名</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:25%;background:#40a9ff;"><span>250 (25.0%)</span></div>
+          </div>
+          <div class="bar-value">250</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">主动放弃</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:15%;background:#bfbfbf;"><span>150 (15.0%)</span></div>
+          </div>
+          <div class="bar-value">150</div>
+        </div>
+        <div class="page-indicator">
+          <div class="page-dot active"></div>
+          <div class="page-dot"></div>
+        </div>
+      </div>
+      <div class="solution-card">
+        <div class="solution-title">「未登录」问题解决建议</div>
+        <div class="solution-desc">
+          用户打开小程序后未进行登录即离开，可能为新用户首次打开后未完成注册。如该比例无明显异常，则无需关注。
+        </div>
+      </div>
+    `;
+  }
+}
+
+function goBack() {
+  window.location.href = '商家端-统计页面.html';
+}
+
+function showExplain() {
+  alert('数据说明：\n\n1. 统计口径：该图表统计的是用户遇到的中断原因次数，而非用户人数\n\n2. 系统其他问题：包含未登录、未实名、超区车、车辆故障、电量低、网络异常等\n\n3. 主动放弃：采用减法计算，总中断次数 - 系统问题次数 = 主动放弃次数\n\n4. 建议优先关注占比最高的前3项原因进行优化');
+}
+</script>
+
+</body>
+</html>

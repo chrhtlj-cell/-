@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>商家端 - 统计</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  background: #f5f5f5;
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px;
+  background: #e84393;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  color: #fff;
+  font-size: 12px;
+}
+
+/* Nav Bar */
+.nav-bar {
+  height: 44px;
+  background: #e84393;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  color: #fff;
+}
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nav-left .arrow { font-size: 18px; cursor: pointer; }
+.nav-right {
+  font-size: 13px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+/* Content */
+.content {
+  padding: 12px 16px 80px;
+}
+
+/* Section Title */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 12px;
+}
+.title-bar {
+  width: 3px;
+  height: 14px;
+  background: #1890ff;
+  border-radius: 2px;
+}
+.title-help {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  color: #8c8c8c;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Revenue Cards */
+.revenue-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.revenue-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.revenue-card .rc-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.revenue-card .rc-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.revenue-card .rc-icon.orange { background: #fff7e6; }
+.revenue-card .rc-icon.green { background: #f6ffed; }
+.revenue-card .rc-label { font-size: 11px; color: #8c8c8c; line-height: 1.3; }
+.revenue-card .rc-value { font-size: 22px; font-weight: 700; color: #262626; margin-bottom: 4px; }
+.revenue-card .rc-compare { font-size: 11px; color: #8c8c8c; }
+.revenue-card .rc-compare span { color: #52c41a; }
+
+/* Funnel Section */
+.funnel-section {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-bottom: 16px;
+}
+.funnel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.funnel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #262626;
+}
+.funnel-title .tag {
+  font-size: 10px;
+  color: #ff4d4f;
+  background: #fff2e8;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 400;
+}
+
+/* Tab Switch */
+.tab-switch {
+  display: flex;
+  background: #f5f5f5;
+  border-radius: 6px;
+  padding: 3px;
+  margin-bottom: 12px;
+}
+.tab-btn {
+  flex: 1;
+  text-align: center;
+  padding: 6px 0;
+  font-size: 12px;
+  color: #595959;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  background: #e84393;
+  color: #fff;
+  font-weight: 500;
+}
+.tab-hint {
+  font-size: 11px;
+  color: #8c8c8c;
+  background: #fafafa;
+  padding: 6px 10px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+/* Funnel Chart */
+.funnel-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 8px 0;
+}
+.funnel-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+.funnel-bar-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+.funnel-bar {
+  height: 40px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.funnel-bar.active {
+  box-shadow: 0 0 0 2px #e84393, 0 2px 8px rgba(0,0,0,0.15);
+}
+.funnel-data {
+  width: 100px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.funnel-data .fd-name { font-size: 11px; color: #8c8c8c; }
+.funnel-data .fd-value { font-size: 14px; font-weight: 600; color: #262626; }
+.funnel-data .fd-rate { font-size: 11px; color: #52c41a; font-weight: 500; }
+.funnel-data .fd-change { font-size: 10px; margin-top: 1px; }
+.funnel-data .fd-change.up { color: #52c41a; }
+.funnel-data .fd-change.down { color: #ff4d4f; }
+
+/* Funnel Arrow */
+.funnel-arrow-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  margin: 2px 0;
+}
+.funnel-arrow-bar-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+.funnel-arrow-indicator {
+  width: 2px;
+  height: 16px;
+  background: linear-gradient(to bottom, #b7eb8f, #52c41a);
+}
+
+/* Funnel Legend */
+.funnel-legend {
+  margin-top: 12px;
+  padding: 10px;
+  background: #fafafa;
+  border-radius: 6px;
+}
+.funnel-legend-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 8px;
+}
+.legend-section { margin-bottom: 8px; }
+.legend-section:last-child { margin-bottom: 0; }
+.legend-section-title { font-size: 11px; color: #e84393; font-weight: 500; margin-bottom: 4px; }
+.legend-item { font-size: 10px; color: #595959; line-height: 1.6; padding-left: 8px; border-left: 2px solid #f0f0f0; }
+.legend-item strong { color: #262626; }
+
+/* Consult Section */
+.consult-section {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-bottom: 16px;
+}
+.consult-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.consult-card {
+  background: #fafafa;
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.consult-card .cc-value { font-size: 24px; font-weight: 700; color: #262626; }
+.consult-card .cc-label { font-size: 11px; color: #8c8c8c; margin-top: 4px; }
+.consult-card .cc-sub { font-size: 10px; color: #bfbfbf; margin-top: 2px; }
+
+/* Bottom Tab Bar */
+.bottom-tab {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  height: 56px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 100;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+}
+.tab-item .tab-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #8c8c8c;
+}
+.tab-item .tab-label { font-size: 10px; color: #8c8c8c; }
+.tab-item.active .tab-icon { color: #e84393; }
+.tab-item.active .tab-label { color: #e84393; font-weight: 500; }
+
+/* Watermark */
+.watermark {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: #262626;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #8c8c8c;
+  z-index: 99;
+}
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span>21:29</span>
+  <span>5G WiFi</span>
+  <span>72%</span>
+</div>
+
+<!-- Nav Bar -->
+<div class="nav-bar">
+  <div class="nav-left">
+    <span>洛阳市运营服务区</span>
+    <span style="font-size:12px;">▼</span>
+  </div>
+  <div class="nav-right">提报</div>
+</div>
+
+<!-- Content -->
+<div class="content">
+  <!-- Today Revenue -->
+  <div class="section-title">
+    <span class="title-bar"></span>
+    今日营收
+    <span class="title-help">?</span>
+  </div>
+  <div class="revenue-cards">
+    <div class="revenue-card">
+      <div class="rc-header">
+        <div class="rc-icon orange">💰</div>
+        <div class="rc-label">实收订单金额(元)</div>
+      </div>
+      <div class="rc-value">13,098.81</div>
+      <div class="rc-compare">昨日收益 <span>19,172.72</span></div>
+    </div>
+    <div class="revenue-card">
+      <div class="rc-header">
+        <div class="rc-icon green">📋</div>
+        <div class="rc-label">实收订单量(单)</div>
+      </div>
+      <div class="rc-value">5,300</div>
+      <div class="rc-compare">昨日 <span>7,296</span></div>
+    </div>
+  </div>
+
+  <!-- Order Conversion Funnel -->
+  <div class="funnel-section">
+    <div class="funnel-header">
+      <div class="funnel-title">
+        <span class="title-bar"></span>
+        订单转化漏斗
+        <span class="tag">仅微信渠道</span>
+      </div>
+      <span class="title-help" onclick="showFunnelExplain()">?</span>
+    </div>
+
+    <!-- Tab Switch -->
+    <div class="tab-switch">
+      <div class="tab-btn active" onclick="switchTab(this, 'event')">事件维度</div>
+      <div class="tab-btn" onclick="switchTab(this, 'order')">订单维度</div>
+    </div>
+    <div class="tab-hint" id="tabHint">订单维度：每个意图只计1次，中断重试不算失败，适合查看真实转化</div>
+
+    <!-- Funnel Chart -->
+    <div class="funnel-chart" id="funnelChart">
+      <!-- Layer 1 -->
+      <div class="funnel-row">
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar active" id="bar-mini" style="width:100%;background:linear-gradient(135deg,#1890ff,#40a9ff);" onclick="clickLayer('mini')">启动小程序</div>
+        </div>
+        <div class="funnel-data">
+          <div class="fd-name">启动小程序次数</div>
+          <div class="fd-value" id="fval-mini">13,747</div>
+          <div class="fd-rate">100.00%</div>
+          <div class="fd-change up" id="fchange-mini">↑ 5.2% 环比</div>
+        </div>
+      </div>
+      <!-- Arrow -->
+      <div class="funnel-arrow-row">
+        <div class="funnel-arrow-bar-wrap">
+          <div class="funnel-arrow-indicator"></div>
+        </div>
+        <div class="funnel-data" style="text-align:right;">
+          <span style="font-size:11px;color:#52c41a;font-weight:600;" id="frate1">92.73%</span>
+          <span style="font-size:10px;color:#52c41a;margin-left:4px;" id="fchangerate1">↑ 2.1%</span>
+        </div>
+      </div>
+      <!-- Layer 2 -->
+      <div class="funnel-row">
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" id="bar-unlock_try" style="width:88%;background:linear-gradient(135deg,#36cfc9,#5cdbd3);" onclick="clickLayer('unlock_try')">用户开锁</div>
+        </div>
+        <div class="funnel-data">
+          <div class="fd-name">用户开锁次数</div>
+          <div class="fd-value" id="fval-unlock_try">12,747</div>
+          <div class="fd-rate">92.73%</div>
+          <div class="fd-change up" id="fchange-unlock_try">↑ 3.1% 环比</div>
+        </div>
+      </div>
+      <!-- Arrow -->
+      <div class="funnel-arrow-row">
+        <div class="funnel-arrow-bar-wrap">
+          <div class="funnel-arrow-indicator"></div>
+        </div>
+        <div class="funnel-data" style="text-align:right;">
+          <span style="font-size:11px;color:#52c41a;font-weight:600;" id="frate2">57.05%</span>
+          <span style="font-size:10px;color:#ff4d4f;margin-left:4px;" id="fchangerate2">↓ 4.8%</span>
+        </div>
+      </div>
+      <!-- Layer 3 -->
+      <div class="funnel-row">
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" id="bar-unlock_success" style="width:76%;background:linear-gradient(135deg,#13c2c2,#52d9d9);" onclick="clickLayer('unlock_success')">成功开锁</div>
+        </div>
+        <div class="funnel-data">
+          <div class="fd-name">成功开锁次数</div>
+          <div class="fd-value" id="fval-unlock_success">7,274</div>
+          <div class="fd-rate">57.05%</div>
+          <div class="fd-change down" id="fchange-unlock_success">↓ 4.8% 环比</div>
+        </div>
+      </div>
+      <!-- Arrow -->
+      <div class="funnel-arrow-row">
+        <div class="funnel-arrow-bar-wrap">
+          <div class="funnel-arrow-indicator"></div>
+        </div>
+        <div class="funnel-data" style="text-align:right;">
+          <span style="font-size:11px;color:#52c41a;font-weight:600;" id="frate3">100.00%</span>
+          <span style="font-size:10px;color:#52c41a;margin-left:4px;" id="fchangerate3">—</span>
+        </div>
+      </div>
+      <!-- Layer 4 -->
+      <div class="funnel-row">
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" id="bar-ride" style="width:64%;background:linear-gradient(135deg,#722ed1,#9254de);" onclick="clickLayer('ride')">有效骑行</div>
+        </div>
+        <div class="funnel-data">
+          <div class="fd-name">有效骑行次数</div>
+          <div class="fd-value" id="fval-ride">7,274</div>
+          <div class="fd-rate">100.00%</div>
+          <div class="fd-change" id="fchange-ride" style="color:#8c8c8c;">— 环比</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Funnel Legend -->
+    <div class="funnel-legend" id="funnelLegend">
+      <div class="funnel-legend-title">漏斗说明</div>
+      <div id="legendEvent" style="display:none;">
+        <div class="legend-section">
+          <div class="legend-section-title">事件维度统计口径</div>
+          <div class="legend-item">• 每次操作独立计数，重复操作会计为多次</div>
+          <div class="legend-item">• <strong>中断统计</strong>：每次中断都记录次数，同一用户多次中断会计为多次</div>
+          <div class="legend-item">• 适合查看整体流量和操作频次</div>
+        </div>
+      </div>
+      <div id="legendOrder">
+        <div class="legend-section">
+          <div class="legend-section-title">订单维度统计口径</div>
+          <div class="legend-item">• 每个意图会话只计1次，重复操作合并统计</div>
+          <div class="legend-item">• <strong>中断统计</strong>：只有最终未完成用车的会话才算中断，中途重试不算失败</div>
+          <div class="legend-item">• 5分钟无操作视为会话超时</div>
+          <div class="legend-item">• 适合查看真实转化和订单完成情况</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yesterday Consult Stats -->
+  <div class="section-title">
+    <span class="title-bar"></span>
+    昨日用户咨询统计
+  </div>
+  <div class="consult-section">
+    <div style="font-size:11px;color:#8c8c8c;margin-bottom:10px;">咨询量为根据点击行为，估算的数据（仅微信）</div>
+    <div class="consult-cards">
+      <div class="consult-card">
+        <div class="cc-value">92</div>
+        <div class="cc-label">用户总咨询量</div>
+        <div class="cc-sub">包含电话、微信、智能客服</div>
+      </div>
+      <div class="consult-card">
+        <div class="cc-value">8</div>
+        <div class="cc-label">人工客服咨询</div>
+        <div class="cc-sub">人工客服的工作量</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Watermark -->
+<div class="watermark">
+  <span>陈浩然-小安</span>
+  <span>2026-05-19 21:29</span>
+  <span>6742347919771</span>
+</div>
+
+<!-- Bottom Tab Bar -->
+<div class="bottom-tab">
+  <div class="tab-item">
+    <div class="tab-icon">📖</div>
+    <div class="tab-label">首页</div>
+  </div>
+  <div class="tab-item active">
+    <div class="tab-icon">📊</div>
+    <div class="tab-label">统计</div>
+  </div>
+  <div class="tab-item">
+    <div class="tab-icon">📷</div>
+    <div class="tab-label">扫一扫</div>
+  </div>
+  <div class="tab-item">
+    <div class="tab-icon">👤</div>
+    <div class="tab-label">我的</div>
+  </div>
+</div>
+
+<script>
+var currentTab = 'order';
+var currentLayer = 'mini';
+
+function switchTab(el, type) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = type;
+  var hint = document.getElementById('tabHint');
+  var legendEvent = document.getElementById('legendEvent');
+  var legendOrder = document.getElementById('legendOrder');
+
+  if (type === 'event') {
+    hint.textContent = '事件维度：每次操作独立计数，适合查看整体流量';
+    legendEvent.style.display = 'block';
+    legendOrder.style.display = 'none';
+    updateFunnelData('event');
+  } else {
+    hint.textContent = '订单维度：每个意图只计1次，中断重试不算失败，适合查看真实转化';
+    legendEvent.style.display = 'none';
+    legendOrder.style.display = 'block';
+    updateFunnelData('order');
+  }
+}
+
+function updateFunnelData(mode) {
+  if (mode === 'event') {
+    document.getElementById('fval-mini').textContent = '137,470';
+    document.getElementById('fval-unlock_try').textContent = '127,470';
+    document.getElementById('fval-unlock_success').textContent = '78,420';
+    document.getElementById('fval-ride').textContent = '53,409';
+    document.getElementById('frate1').textContent = '92.73%';
+    document.getElementById('fchangerate1').textContent = '↑ 5.2%';
+    document.getElementById('fchangerate1').style.color = '#52c41a';
+    document.getElementById('frate2').textContent = '61.51%';
+    document.getElementById('fchangerate2').textContent = '↓ 2.5%';
+    document.getElementById('fchangerate2').style.color = '#ff4d4f';
+    document.getElementById('frate3').textContent = '68.13%';
+    document.getElementById('fchangerate3').textContent = '↓ 1.8%';
+    document.getElementById('fchangerate3').style.color = '#ff4d4f';
+    document.getElementById('fchange-mini').textContent = '↑ 5.2% 环比';
+    document.getElementById('fchange-unlock_try').textContent = '↑ 3.1% 环比';
+    document.getElementById('fchange-unlock_success').textContent = '↓ 2.5% 环比';
+    document.getElementById('fchange-unlock_success').className = 'fd-change down';
+    document.getElementById('fchange-ride').textContent = '↓ 1.8% 环比';
+    document.getElementById('fchange-ride').className = 'fd-change down';
+  } else {
+    document.getElementById('fval-mini').textContent = '13,747';
+    document.getElementById('fval-unlock_try').textContent = '12,747';
+    document.getElementById('fval-unlock_success').textContent = '7,274';
+    document.getElementById('fval-ride').textContent = '7,274';
+    document.getElementById('frate1').textContent = '92.73%';
+    document.getElementById('fchangerate1').textContent = '↑ 2.1%';
+    document.getElementById('fchangerate1').style.color = '#52c41a';
+    document.getElementById('frate2').textContent = '57.05%';
+    document.getElementById('fchangerate2').textContent = '↓ 4.8%';
+    document.getElementById('fchangerate2').style.color = '#ff4d4f';
+    document.getElementById('frate3').textContent = '100.00%';
+    document.getElementById('fchangerate3').textContent = '—';
+    document.getElementById('fchangerate3').style.color = '#8c8c8c';
+    document.getElementById('fchange-mini').textContent = '↑ 5.2% 环比';
+    document.getElementById('fchange-unlock_try').textContent = '↑ 3.1% 环比';
+    document.getElementById('fchange-unlock_success').textContent = '↓ 4.8% 环比';
+    document.getElementById('fchange-unlock_success').className = 'fd-change down';
+    document.getElementById('fchange-ride').textContent = '— 环比';
+    document.getElementById('fchange-ride').style.color = '#8c8c8c';
+  }
+}
+
+function clickLayer(layer) {
+  document.querySelectorAll('.funnel-bar').forEach(el => el.classList.remove('active'));
+  document.getElementById('bar-' + layer).classList.add('active');
+  currentLayer = layer;
+  // Navigate to failure analysis page with the selected layer
+  window.location.href = '商家端-用车失败分析.html?layer=' + layer;
+}
+
+function showFunnelExplain() {
+  alert('漏斗说明：\n\n事件维度：每次操作独立计数，每次中断都记录次数\n\n订单维度：每个意图会话只计1次，只有最终未完成用车的会话才算中断');
+}
+</script>
+
+</body>
+</html>
